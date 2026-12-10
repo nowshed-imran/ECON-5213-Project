@@ -8,3 +8,5 @@ To rebuild the folder, download the replication package, unzip it, and copy thes
 - `2023_cleaned_survey.dta`: follow-up survey, April 2023
 
 Under the journal's terms the files may be used to verify the published results; other uses need the authors' permission. Do not share or post them.
+
+`code/01_clean.do` reads these files, never edits them, and saves the analysis files in `data/clean/` (also not tracked).

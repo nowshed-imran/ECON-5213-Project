@@ -22,17 +22,15 @@ Thumbs.db
 
 # the journal article is copyrighted and stays local; the report PDF is tracked
 *.pdf
-!report/paaso_replication.pdf
+!report/ECON5213_Replication_Paper_Nowshed.pdf
 
 # copyrighted article PDFs stay local; only the list is tracked
 papers/*
 !papers/README.md
 
-# learning and check files that are not part of the submission
-output/*_R.csv
-output/*_R.png
-output/cg_table2a_python.csv
-output/paaso_check.csv
+# superseded output and empty helper folders
+**/_superseded/
+_mvtest/
 
 # learning scripts and checks, not part of the submission
 analysis/
