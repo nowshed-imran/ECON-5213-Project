@@ -9,8 +9,8 @@ Paaso, Mikael, Vesa Pursiainen, and Sami Torstila. 2026. "Entrepreneur Debt Aver
 ## Main results
 
 - Replication: all 18 benchmark coefficients from Tables 3A, 4 and 10A are within 0.001 of the published values. High debt aversion lowers the probability of having debt by 0.093 (clustered standard error 0.027), against 0.094 (0.030) in the paper. The small differences in sample size and standard errors come from singleton firms and, most likely, from one firm that differs in the posted data.
-- E1 and E6, estimator: the debt use result holds under probit and logit (average partial effect of 0.094 in 2020). The bank loan result is 0.046 in the linear model but not significant in the logit, and the linear model predicts negative probabilities for 142 firms.
-- E7, a new question: does debt aversion still lower bank loan applications when the owner is not sure the firm will survive the crisis? It does not become weaker. In the interaction model the effect is 0.060 (p = 0.13) for owners who are not sure and 0.036 for those who are, and the difference is not significant (p = 0.61). With 44 clusters the test can only detect an interaction of about 0.13, so it has low power.
+- E1, estimator (2020 and 2023 samples): the debt use result holds under probit and logit (average partial effect of 0.094 in 2020). The bank loan result is 0.046 in the linear model but not significant in the logit, and the linear model predicts negative probabilities for 142 firms.
+- E2, a new question: does debt aversion still lower bank loan applications when the owner is not sure the firm will survive the crisis? It does not become weaker. In the interaction model the effect is 0.060 (p = 0.13) for owners who are not sure and 0.036 for those who are, and the difference is not significant (p = 0.61). With 44 clusters the test can only detect an interaction of about 0.13, so it has low power.
 
 ## Hypotheses
 
@@ -22,8 +22,8 @@ Replication (from the paper):
 
 Extensions:
 
-- E1 and E6. The effect is the same in probit and logit as in the linear probability model (2020 and 2023).
-- E7. High debt aversion still lowers bank loan applications for owners who are not sure their firm will survive.
+- E1. Do the results hold when probit and logit replace the linear probability model (2020 and 2023 samples)?
+- E2. Does high debt aversion still lower bank loan applications when the owner is not sure the firm will survive?
 
 ## How to run
 
@@ -55,10 +55,10 @@ Stata 15.1 or later. The user-written package `estout` is installed by the code 
 | `output/table10a_2023_sample.csv` | Table 10 Panel A |
 | `output/discrepancy_table3a.csv`, `discrepancy_table4.csv`, `discrepancy_table10a.csv` | Sample size and standard errors with and without singleton firms |
 | `output/ext1_probit_logit.csv` | E1: LPM, probit and logit, 2020 |
-| `output/ext6_2023_probit_logit.csv` | E6: LPM, probit and logit, 2023 |
-| `output/ext7_survival.csv` | E7: interaction and split samples |
-| `output/ext7_survival_tests.csv` | E7: lincom, interaction F-test, group differences, minimum detectable interaction |
-| `output/ext7_survival_probit.csv` | E7: probit average partial effects by survival outlook |
+| `output/ext1_2023_probit_logit.csv` | E1: LPM, probit and logit, 2023 |
+| `output/ext2_survival.csv` | E2: interaction and split samples |
+| `output/ext2_survival_tests.csv` | E2: lincom, interaction F-test, group differences, minimum detectable interaction |
+| `output/ext2_survival_probit.csv` | E2: probit average partial effects by survival outlook |
 | `output/fig1_debt_by_score.png` | Figure 1 |
 | `output/fig2_estimators.png` | Figure 2 |
 | `output/replication_log.log` | Full log of the run |

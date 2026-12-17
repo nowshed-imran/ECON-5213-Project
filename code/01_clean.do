@@ -88,7 +88,7 @@ label variable high_debt_aversion    "High debt aversion (0/1)"
 label variable debt_aversion         "Debt aversion (0 to 10)"
 label variable applied_new_bank_loan "Applied for new bank loan during COVID-19 (0/1)"
 
-* extension E7: is the owner sure the firm will survive the crisis?
+* extension E2: is the owner sure the firm will survive the crisis?
 * firm_survival answers "How does the Covid-19 crisis affect your company's
 * future?" (authors' variable list). The data hold codes only. Codes 1 to 4
 * follow the paper's order (will survive, probably survive, likely to fail,

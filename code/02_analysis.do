@@ -2,7 +2,7 @@
 
     02_analysis.do
     Summary statistics, replication of Tables 3A, 4 and 10A, discrepancy
-    checks, extensions E1/E6 and E7, key numbers and figures.
+    checks, extensions E1 and E2, key numbers and figures.
     Run from 00_master.do, with Stata's working directory set to the project
     folder (paths below are relative to it). The master file opens the log.
 
@@ -18,9 +18,9 @@
         1. Table 1: summary statistics
         2. replication: Table 3A, Table 4
         3. discrepancy check against the paper (sample size, standard errors)
-        4. replication: Table 10A (2023) and E6 (probit/logit, 2023)
+        4. replication: Table 10A (2023) and E1 on the 2023 sample (probit/logit)
         5. extension E1: probit and logit vs the linear probability model
-        6. extension E7: does debt aversion matter when survival is uncertain?
+        6. extension E2: does debt aversion matter when survival is uncertain?
         7. key numbers for the report
         8. figures
 
@@ -202,7 +202,7 @@ esttab t4_2 d4_2 t4_3 d4_3 t4_5 d4_5 t4_6 d4_6 ///
 
 
 /*==============================================================================
-    4. REPLICATION: TABLE 10 PANEL A (2023 FOLLOW-UP SURVEY) AND E6
+    4. REPLICATION: TABLE 10 PANEL A (2023 FOLLOW-UP SURVEY) AND E1 (2023)
     Fixed effects: industry, firm size, organizational form.
     Heteroskedasticity-robust standard errors, as in the paper.
 ==============================================================================*/
@@ -255,14 +255,14 @@ esttab t10_2 d10_2 t10_4 d10_4 using "output/discrepancy_table10a.csv", replace 
     keep(high_debt_aversion debt_aversion) b(4) se(4) star(* 0.10 ** 0.05 *** 0.01) stats(N, fmt(0)) ///
     mtitles("10A(2) all" "10A(2) no single" "10A(4) all" "10A(4) no single")
 
-/*--- E6: probit and logit on the 2023 sample (as in Ch17) ---*/
+/*--- E1 (2023 sample): probit and logit (as in Ch17) ---*/
 * H4 (2023): the effect of high debt aversion is the same in a probit or
 *     logit as in the linear probability model.
 probit isdebt i.high_debt_aversion i.d_industry i.d_n_empl i.d_orgform if s_10, vce(robust)
-eststo e6_probit: margins, dydx(high_debt_aversion) post
+eststo e1b_probit: margins, dydx(high_debt_aversion) post
 logit isdebt i.high_debt_aversion i.d_industry i.d_n_empl i.d_orgform if s_10, vce(robust)
-eststo e6_logit: margins, dydx(high_debt_aversion) post
-esttab t10_2 e6_probit e6_logit using "output/ext6_2023_probit_logit.csv", replace ///
+eststo e1b_logit: margins, dydx(high_debt_aversion) post
+esttab t10_2 e1b_probit e1b_logit using "output/ext1_2023_probit_logit.csv", replace ///
     keep(high_debt_aversion 1.high_debt_aversion) ///
     b(3) se(3) star(* 0.10 ** 0.05 *** 0.01) stats(N, fmt(0)) ///
     mtitles("LPM" "Probit APE" "Logit APE")
@@ -330,7 +330,7 @@ esttab e1_lpm_hd e1_probit_hd e1_logit_hd e1_lpm_ab e1_probit_ab e1_logit_ab ///
 
 
 /*==============================================================================
-    6. EXTENSION E7: DOES DEBT AVERSION MATTER WHEN SURVIVAL IS UNCERTAIN? (Ch07)
+    6. EXTENSION E2: DOES DEBT AVERSION MATTER WHEN SURVIVAL IS UNCERTAIN? (Ch07)
     H5: among owners who are not sure their firm will survive the crisis,
     when the need for new financing is greatest, high debt aversion still
     lowers the chance of applying for a bank loan. If debt aversion is a
@@ -347,7 +347,7 @@ tabulate not_sure high_debt_aversion if s_ab
 bysort not_sure high_debt_aversion: summarize applied_new_bank_loan if s_ab
 
 * (a) interaction model, errors clustered by municipality as in the paper
-eststo e7_int: regress applied_new_bank_loan high_debt_aversion hdaXnotsure ///
+eststo e2_int: regress applied_new_bank_loan high_debt_aversion hdaXnotsure ///
     `controls' `fe2_dummies' if s_ab, vce(cluster municipality)
 * effect of high debt aversion for owners not sure of survival (Ch04: lincom)
 lincom high_debt_aversion + hdaXnotsure
@@ -365,17 +365,17 @@ scalar p_int   = r(p)
 scalar mde_int = (invttail(df2_int, 0.025) + invttail(df2_int, 0.20)) * _se[hdaXnotsure]
 
 * (b) the same model in each group separately
-eststo e7_ns: regress applied_new_bank_loan high_debt_aversion `controls' `fe2_dummies' ///
+eststo e2_ns: regress applied_new_bank_loan high_debt_aversion `controls' `fe2_dummies' ///
     if s_ab & not_sure == 1, vce(cluster municipality)
-eststo e7_sure: regress applied_new_bank_loan high_debt_aversion `controls' `fe2_dummies' ///
+eststo e2_sure: regress applied_new_bank_loan high_debt_aversion `controls' `fe2_dummies' ///
     if s_ab & not_sure == 0, vce(cluster municipality)
 
 * (c) check: drop the 18 firms with survival code 5 (answer not described)
-eststo e7_int_no5: regress applied_new_bank_loan high_debt_aversion hdaXnotsure ///
+eststo e2_int_no5: regress applied_new_bank_loan high_debt_aversion hdaXnotsure ///
     `controls' `fe2_dummies' if s_ab & firm_survival != 5, vce(cluster municipality)
 
-esttab e7_int e7_ns e7_sure e7_int_no5 ///
-    using "output/ext7_survival.csv", replace ///
+esttab e2_int e2_ns e2_sure e2_int_no5 ///
+    using "output/ext2_survival.csv", replace ///
     keep(high_debt_aversion hdaXnotsure) ///
     b(3) se(3) star(* 0.10 ** 0.05 *** 0.01) stats(N r2, fmt(0 3)) ///
     mtitles("Interaction" "Not sure of survival" "Sure of survival" "Interaction, no code 5")
@@ -402,16 +402,16 @@ scalar df1_grp = r(df)
 scalar df2_grp = r(df_r)
 scalar p_grp   = r(p)
 
-* save the E7 test results to a table (file write, a standard Stata command;
+* save the E2 test results to a table (file write, a standard Stata command;
 * the course do-files print these results with display). The degrees of
 * freedom are taken from Stata's results, not typed in.
-file open t7 using "output/ext7_survival_tests.csv", write replace
-file write t7 "test,estimate,se,statistic,df1,df2,p_value" _n
-file write t7 "Effect of high aversion when not sure of survival (lincom)," %9.4f (b_ns) "," %9.4f (se_ns) ",,,," %9.4f (p_ns) _n
-file write t7 "Interaction hdaXnotsure = 0 (F)," ",," %9.3f (F_int) "," (df1_int) "," (df2_int) "," %9.4f (p_int) _n
-file write t7 "Group differences with interactions clustered (F)," ",," %9.3f (F_grp) "," (df1_grp) "," (df2_grp) "," %9.4f (p_grp) _n
-file write t7 "Minimum detectable interaction (5% test 80% power)," %9.4f (mde_int) ",,,,," _n
-file close t7
+file open t2 using "output/ext2_survival_tests.csv", write replace
+file write t2 "test,estimate,se,statistic,df1,df2,p_value" _n
+file write t2 "Effect of high aversion when not sure of survival (lincom)," %9.4f (b_ns) "," %9.4f (se_ns) ",,,," %9.4f (p_ns) _n
+file write t2 "Interaction hdaXnotsure = 0 (F)," ",," %9.3f (F_int) "," (df1_int) "," (df2_int) "," %9.4f (p_int) _n
+file write t2 "Group differences with interactions clustered (F)," ",," %9.3f (F_grp) "," (df1_grp) "," (df2_grp) "," %9.4f (p_grp) _n
+file write t2 "Minimum detectable interaction (5% test 80% power)," %9.4f (mde_int) ",,,,," _n
+file close t2
 
 * (e) the same question in a probit (Ch17): APE of high debt aversion for
 *     owners sure (0) and not sure (1) of survival. The APE is averaged over
@@ -420,11 +420,11 @@ file close t7
 *     holds one APE named 1.high_debt_aversion, as in E1.
 probit applied_new_bank_loan i.high_debt_aversion##i.not_sure `controls' `fe2_dummies' ///
     if s_ab, vce(cluster municipality)
-estimates store e7_pr
-eststo e7_pr0: margins if e(sample) & not_sure == 0, dydx(high_debt_aversion) post
-estimates restore e7_pr
-eststo e7_pr1: margins if e(sample) & not_sure == 1, dydx(high_debt_aversion) post
-esttab e7_pr0 e7_pr1 using "output/ext7_survival_probit.csv", replace ///
+estimates store e2_pr
+eststo e2_pr0: margins if e(sample) & not_sure == 0, dydx(high_debt_aversion) post
+estimates restore e2_pr
+eststo e2_pr1: margins if e(sample) & not_sure == 1, dydx(high_debt_aversion) post
+esttab e2_pr0 e2_pr1 using "output/ext2_survival_probit.csv", replace ///
     keep(1.high_debt_aversion) b(3) se(3) star(* 0.10 ** 0.05 *** 0.01) stats(N, fmt(0)) ///
     mtitles("Sure of survival" "Not sure of survival")
 
@@ -436,12 +436,12 @@ esttab e7_pr0 e7_pr1 using "output/ext7_survival_probit.csv", replace ///
 display _n "KEY NUMBERS"
 display "LPM fitted values below 0 / above 1, has debt:  " n_below_hd " / " n_above_hd
 display "LPM fitted values below 0 / above 1, applied:   " n_below_ab " / " n_above_ab
-display "E7 effect of high aversion when not sure of survival: b = " %6.4f b_ns ///
+display "E2 effect of high aversion when not sure of survival: b = " %6.4f b_ns ///
     ", se = " %6.4f se_ns ", p = " %6.4f p_ns
 display "E1 probit/logit sample, has debt: " n_probit_hd " of 884 (perfect prediction drops the rest)"
-display "E7 interaction test: F(" df1_int ", " df2_int ") = " %6.3f F_int ", p = " %6.4f p_int
-display "E7 clustered group-difference test: F(" df1_grp ", " df2_grp ") = " %6.3f F_grp ", p = " %6.4f p_grp
-display "E7 minimum detectable interaction: " %6.4f mde_int
+display "E2 interaction test: F(" df1_int ", " df2_int ") = " %6.3f F_int ", p = " %6.4f p_int
+display "E2 clustered group-difference test: F(" df1_grp ", " df2_grp ") = " %6.3f F_grp ", p = " %6.4f p_grp
+display "E2 minimum detectable interaction: " %6.4f mde_int
 
 
 /*==============================================================================
